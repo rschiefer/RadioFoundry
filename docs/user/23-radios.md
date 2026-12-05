@@ -577,6 +577,8 @@ A 240 x 320 color screen. RadioFoundry uses its full resolution, with smooth (an
   in both directions, checked on the radio. The standard installation leaves audio linking out to save memory. To add
   it, turn on **Audio linking (USRP over UDP, port 34001)** in a **Custom** build
   ([Installing](02-installing.md#install-with-the-web-installer)).
+  Without PPP, the same frames go in SLIP on the plain cable (`tools/usrp_serial_bridge.py`), in the same
+  Custom build: checked on air for DMR, through a hotspot.
 - No beeps while transmitting: the radio's beep path would put them on the air. A beep still playing when the
   transmission ends is heard from then on. The DMR talk permit tone is a single short beep played just before the
   radio transmits, while the screen shows ADMITTED ([DMR](09-dmr.md#the-talk-permit-tone)).
@@ -743,7 +745,7 @@ storage holds another firmware's data (`nst foreign` on the diagnostics page, be
 
 The GPS module is checked at start-up: if it answers within 5 s the radio has GPS (the APRS position source and the Location settings), if not the GPS features are hidden. It stays powered only while **Settings > Location > GPS** is on. The module is heard on the radio (valid NMEA sentences); a fix outdoors hasn't been checked yet.
 
-The build has the MMDVM hotspot (simplex, over the programming cable) and the IP network over PPP with its services, as the DM-32UV does, both checked on this radio. The DMR VFO works on this radio too (receive and transmit checked). APRS works on FM both ways, checked on the radio in the 70 cm band, and positions also go out over DMR. While APRS listens, FM audio on the APRS frequency plays through the same speaker path as DMR voice, so it may sound slightly different. The volume setting doesn't affect decoding. There is no single frequency repeater and no split-duplex hotspot role. There is no VOX yet: the board code that reads the microphone level isn't written. DMR voice needs the codec from a supported stock file (8 in the hardware notes). DMR
+The build has the MMDVM hotspot (simplex, over the programming cable) and the IP network over PPP with its services, as the DM-32UV does, both checked on this radio. The DMR VFO works on this radio too (receive and transmit checked). APRS works on FM both ways, checked on the radio in the 70 cm band, and positions also go out over DMR. While APRS listens, FM audio on the APRS frequency plays through the same speaker path as DMR voice, so it may sound slightly different. The volume setting doesn't affect decoding. Audio linking in SLIP on the plain cable (`tools/usrp_serial_bridge.py`) comes with audio linking in a Custom build, as on the DM-32UV; not yet checked on this radio. There is no single frequency repeater and no split-duplex hotspot role. There is no VOX yet: the board code that reads the microphone level isn't written. DMR voice needs the codec from a supported stock file (8 in the hardware notes). DMR
 calls play clearly from the speaker but more quietly than with the stock firmware, so turn the volume up further than on other radios. Programming over the cable has been run on one radio. Settings are kept across power off, in a part of the radio's memory that is otherwise unused.
 If RadioFoundry finds data there it didn't write, it leaves it alone and keeps no settings (the diagnostics page shows `nst
 foreign`). Only the PRO (two BK4819 receiver chips) is supported, not the
@@ -827,6 +829,8 @@ The radio vibrates for messages, call alerts and emergencies (**Settings > Sound
   in both directions, checked on the radio. The standard installation leaves audio linking out to save memory. To add
   it, turn on **Audio linking (USRP over UDP, port 34001)** in a **Custom** build
   ([Installing](02-installing.md#install-with-the-web-installer)).
+  Without PPP, the same frames go in SLIP on the plain cable (`tools/usrp_serial_bridge.py`), in the same
+  Custom build. Not yet checked on the radio.
 
 ## AnyTone AT-D578UV
 

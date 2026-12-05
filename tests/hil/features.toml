@@ -515,7 +515,6 @@ spec = "docs/spec/usb-audio.md"
 [feature.usrp_serial]
 switch = "USRP_SERIAL"
 spec = "docs/spec/usb-audio.md"
-planned_tests = ["tests/hil/test_usrp_serial.py::test_usrp_serial_auto", "tests/hil/test_usrp_serial.py::test_usrp_serial_dmr_tx"]
 
 [feature.net_aprsis]
 switch = "NET_APRSIS"

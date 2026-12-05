@@ -218,6 +218,13 @@ audio, so these radios send ADPCM, a quarter of the bytes. AllStarLink and Analo
 these radios need a bridge program on the node's computer that converts between ADPCM and plain audio. RadioFoundry
 does not include one yet.
 
+These radios can also link without PPP, with the same frames on the plain serial cable, and nothing to set up on the
+radio: `tools/usrp_serial_bridge.py` takes the radio's place on UDP 34001 / 32001 on your computer, so the setup above
+works with `127.0.0.1` as the radio's address. The radio recognizes the frames itself and serves the bridge until 2
+seconds after it goes quiet or stops (Ctrl-C); the radio stops transmitting with it. A KISS client on the same cable
+works as before, though not at the same time as the bridge: the radio's received APRS packets wait while it serves
+the bridge.
+
 While the radio receives a signal (the squelch open, or a DMR call playing), it sends the audio to your computer's
 UDP port 32001, with the squelch as the keyup flag. When the program keys up, the radio transmits its audio on the
 current channel: on FM through the radio's own transmit audio (its tone and deviation limit apply), on DMR as a call

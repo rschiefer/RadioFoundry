@@ -401,7 +401,7 @@ over USB.
 | the shared stream (receive ring, transmit jitter buffer, DMR microphone replacement) | `core/usbaudio/audio_mux.h`, `audio_mux.c`; `radio_sm.c` hands the radio's users the wrapped stream | `tests/host/usrpNetTest.c`, `radioFeaturesTest.c` |
 | USRP on the network address | `core/usbaudio/usrp_net.h`, `usrp_net.c`; `tools/usrp_client.py` (reference peer) | `tests/host/usrpNetTest.c`, `tests/hil/test_usrp.py` |
 | SLIP framing | `core/usbaudio/slip.h`, `slip.c` | `tests/host/slipTest.c` |
-| USRP on the serial port (told apart from KISS by content, SLIP in and out of the same service) | `core/usbaudio/usrp_serial.h`, `usrp_serial.c`; `usrp_net.c` (`usrp_net_frame_in`, `usrp_net_serial_poll`) | `tests/host/usrpNetTest.c` (`test_usrp_serial`) |
+| USRP on the serial port (told apart from KISS by content, SLIP in and out of the same service) | `core/usbaudio/usrp_serial.h`, `usrp_serial.c`; `usrp_net.c` (`usrp_net_frame_in`, `usrp_net_serial_poll`); `tools/usrp_serial_bridge.py` (host bridge) | `tests/host/usrpNetTest.c` (`test_usrp_serial`), `tests/hil/test_usrp_serial.py` |
 | host audio PTT in the radio core | `radio_req_ptt_host()`, `radio_sm.c` (`host_audio`, its watchdog) | `tests/host/radioFeaturesTest.c` |
 | audio tap: FM transmit audio from the MCU | `hal/hal_audio_tap.h`; the HR_C6000 board's audio file (PWM) and radio file (`<id>_fm_tx_inject`) under `boards/`; on the HR_C7000 platform `platform/hrc7000/hrc_audio_tap.c` with `hrc_afsk.c` (transmit) and `fm_rx_audio.c`, `audio_pcm.c` (receive) | `tests/host/usrpNetTest.c`, `hrc7000PcmTest.c`, HIL `test_usrp.py` |
 | a host-only stream for a radio without its own PCM stream (`board.audio` NULL): FM receive audio as the input, used by USRP alone; DMR receive is silence and DMR transmit is refused | `hal/board.h` (`host_audio`), `audio_mux_host_only()`; `drivers/audio/tap_stream` (16 kHz receive tap to 8 kHz: half-band decimator, optional de-emphasis, 300 Hz high pass) | `tests/host/usrpNetTest.c`, `tests/host/tapStreamTest.c` |
@@ -481,6 +481,9 @@ section counts both.
 | Not on | USB radios (`CONFIG_USB_NETWORK`): they carry USRP over the network personality (9.1). Nor on a USB radio built without it: the transport carries ADPCM datagrams, which only a UART host port's USRP uses (`HOST_PORT_UART`, from the platform's `config.mk`; the build refuses otherwise) |
 | Building it | `CONFIG_USRP_SERIAL` follows `CONFIG_NET_USRP` (with `HOSTLINK`, on a UART host port, without `USB_NETWORK`): where USRP is a Custom build option, as on the HR_C7000 radios, so is this, and the build that turns USRP on turns it on too. `CONFIG_USRP_SERIAL=n` leaves it out of such a build |
 | LINK_HOLD | while a debug link client holds the port ([debuglink.md](debuglink.md) 3.31), a 0xC0 doesn't take the port from CPS mode: an idle port stays idle, as for KISS. A host already served, and a frame in progress, go on |
+
+The host bridge `tools/usrp_serial_bridge.py` turns the port into the UDP endpoint of 9.1
+(34001 in, 32001 out), so `tools/usrp_client.py`, Analog_Bridge or an AllStar node use the radio as over PPP.
 
 Costs against `CONFIG_USRP_SERIAL=n`, on a csky-elf-gcc build: about 1.9 KB of flash and 192 bytes of RAM (mostly the 116-byte receive buffer). Built
 with it off, the radio is as without this transport.
