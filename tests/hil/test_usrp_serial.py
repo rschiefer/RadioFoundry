@@ -36,6 +36,21 @@ def send(link, datagram):
     link.s.write(bridge.slip_encode(datagram))
 
 
+@pytest.fixture
+def link(radio):
+    """The debug link, with the harness's hold (LINK_HOLD) let go for the test and taken back after it. A held port
+    stays idle (debuglink.md 3.31), and this test's frames share the debug link's port, as a host's would without a
+    debug link client. The hold is taken back once the radio has stopped serving the test as a host (2 s after its
+    last datagram): until then the port's bytes are the host's, a hold request's too"""
+    lk = radio.link
+    held = lk._held
+    lk.hold(False)
+    yield lk
+    if held:
+        time.sleep(2.5)
+        lk.hold(True)
+
+
 def counters(link):
     v = link.view(["usrp"])
     return {k: int(v[k]) for k in v if k.startswith(("usrp.", "mux.")) and str(v[k]).isdigit()}
@@ -68,9 +83,8 @@ def stream(link, frames, keyup, seq):
 
 
 @pytest.mark.feature("usrp_serial")
-def test_usrp_serial_auto(radio):
+def test_usrp_serial_auto(radio, link):
     need_serial(radio)
-    link = radio.link
     radio.go_home()
     time.sleep(2.5)                                 # any earlier host has gone
     before = counters(link)
@@ -108,9 +122,8 @@ def test_usrp_serial_auto(radio):
 @pytest.mark.radio_tx
 @pytest.mark.bench_service
 @pytest.mark.bench_modem
-def test_usrp_serial_dmr_tx(radio, sdr_bench, pytestconfig):
+def test_usrp_serial_dmr_tx(radio, link, sdr_bench, pytestconfig):
     need_serial(radio)
-    link = radio.link
     mhz, cc = rig(pytestconfig, "dmr-freq"), rig(pytestconfig, "dmr-cc")
     radio.find_channel(round(mhz * 1e6), "dmr")
     radio.lowest_power()
